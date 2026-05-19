@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember & Spice — Fine Dining Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+============================================================ */
+:root {
+  --bg: #0d0d0d;
+  --bg2: #141414;
+  --bg3: #1a1a1a;
+  --card: #1e1e1e;
+  --border: #2a2a2a;
+  --text: #f0ece4;
+  --text2: #a09880;
+  --accent: #e8622a;
+  --accent2: #f0a040;
+  --accent3: #2a8c5a;
+  --danger: #d94040;
+  --gold: #c8a96e;
+  --shadow: 0 8px 40px rgba(0,0,0,0.5);
+  --radius: 16px;
+  --radius-sm: 8px;
+  --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="light"] {
+  --bg: #faf8f5;
+  --bg2: #f2ede6;
+  --bg3: #ebe4d9;
+  --card: #ffffff;
+  --border: #ddd5c5;
+  --text: #1a1610;
+  --text2: #7a6e5e;
+  --shadow: 0 8px 40px rgba(0,0,0,0.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;transition:background var(--transition),color var(--transition)}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;font-family:inherit}
+img{max-width:100%}
+input,textarea,select{font-family:inherit}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* ============================================================
+   UTILITIES
+============================================================ */
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.hidden{display:none!important}
+.flex{display:flex}
+.grid{display:grid}
+.section{padding:100px 0}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:900;line-height:1.1;margin-bottom:16px}
+.section-sub{color:var(--text2);font-size:1.05rem;margin-bottom:60px;max-width:500px}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.badge-accent{background:rgba(232,98,42,0.15);color:var(--accent)}
+.badge-gold{background:rgba(200,169,110,0.15);color:var(--gold)}
+.badge-green{background:rgba(42,140,90,0.15);color:var(--accent3)}
+.badge-red{background:rgba(217,64,64,0.15);color:var(--danger)}
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:50px;font-weight:600;font-size:0.95rem;transition:all var(--transition);position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,0.1);opacity:0;transition:opacity var(--transition)}
+.btn:hover::before{opacity:1}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,98,42,0.4)}
+.btn-outline{border:2px solid var(--accent);color:var(--accent);background:transparent}
+.btn-outline:hover{background:var(--accent);color:#fff;transform:translateY(-2px)}
+.btn-ghost{background:var(--border);color:var(--text)}
+.btn-ghost:hover{background:var(--bg3)}
+.btn-gold{background:var(--gold);color:#1a1610}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(200,169,110,0.4)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:8px 18px;font-size:0.85rem}
+.btn-icon{padding:10px;border-radius:50%}
+
+/* ============================================================
+   NAVBAR
+============================================================ */
+#navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:18px 0;transition:all var(--transition)}
+#navbar.scrolled{background:var(--bg);border-bottom:1px solid var(--border);padding:12px 0;box-shadow:var(--shadow)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:42px;height:42px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.logo-text{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700}
+.logo-text span{color:var(--accent)}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none}
+.nav-links a{color:var(--text2);font-weight:500;transition:color var(--transition);font-size:0.95rem}
+.nav-links a:hover{color:var(--text)}
+.nav-actions{display:flex;align-items:center;gap:12px}
+.theme-toggle{width:40px;height:40px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all var(--transition)}
+.theme-toggle:hover{background:var(--accent);border-color:var(--accent)}
+.cart-btn{position:relative;width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;transition:all var(--transition)}
+.cart-btn:hover{transform:scale(1.1);box-shadow:0 4px 16px rgba(232,98,42,0.4)}
+.cart-count{position:absolute;top:-4px;right:-4px;background:#fff;color:var(--accent);font-size:0.65rem;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--accent)}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;padding:6px}
+.hamburger span{display:block;width:24px;height:2px;background:var(--text);border-radius:2px;transition:all var(--transition)}
+
+/* ============================================================
+   HERO
+============================================================ */
+#hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:80px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%, rgba(232,98,42,0.12) 0%, transparent 60%), radial-gradient(ellipse at 20% 80%, rgba(200,169,110,0.08) 0%, transparent 50%)}
+.hero-particles{position:absolute;inset:0;pointer-events:none}
+.hero-particle{position:absolute;width:2px;height:2px;background:var(--accent);border-radius:50%;animation:float-up linear infinite;opacity:0}
+@keyframes float-up{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-100px) scale(1.5);opacity:0}}
+.hero-content{position:relative;z-index:1;max-width:700px}
+.hero-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.hero-eyebrow-line{width:40px;height:2px;background:var(--accent)}
+.hero-eyebrow span{color:var(--accent);font-weight:600;font-size:0.9rem;letter-spacing:2px;text-transform:uppercase}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(3rem,8vw,6rem);font-weight:900;line-height:1.0;margin-bottom:24px}
+.hero-title .line2{color:var(--accent);font-style:italic}
+.hero-desc{font-size:1.15rem;color:var(--text2);line-height:1.7;margin-bottom:40px;max-width:520px}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:40px;margin-top:60px;flex-wrap:wrap}
+.hero-stat strong{display:block;font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--accent)}
+.hero-stat span{font-size:0.85rem;color:var(--text2)}
+.hero-image-float{position:absolute;right:-5%;top:50%;transform:translateY(-50%);width:480px;height:480px;border-radius:50%;overflow:hidden;border:3px solid rgba(232,98,42,0.3);box-shadow:0 0 80px rgba(232,98,42,0.2);animation:gentle-float 6s ease-in-out infinite}
+.hero-image-float img{width:100%;height:100%;object-fit:cover}
+@keyframes gentle-float{0%,100%{transform:translateY(-50%) translateX(0)}50%{transform:translateY(-52%) translateX(-8px)}}
+
+/* ============================================================
+   MENU SECTION
+============================================================ */
+#menu{background:var(--bg2)}
+.menu-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:48px}
+.menu-tab{padding:10px 24px;border-radius:50px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-weight:500;font-size:0.9rem;transition:all var(--transition)}
+.menu-tab.active,.menu-tab:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
+.menu-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all var(--transition);position:relative}
+.menu-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,0.3);border-color:rgba(232,98,42,0.3)}
+.menu-card-img{height:200px;position:relative;overflow:hidden}
+.menu-card-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease}
+.menu-card:hover .menu-card-img img{transform:scale(1.08)}
+.menu-card-veg{position:absolute;top:12px;left:12px;width:22px;height:22px;border:2px solid;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.menu-card-veg.veg{border-color:#2a8c5a}
+.menu-card-veg.veg::after{content:'';width:8px;height:8px;background:#2a8c5a;border-radius:50%}
+.menu-card-veg.non-veg{border-color:#d94040}
+.menu-card-veg.non-veg::after{content:'';width:8px;height:8px;background:#d94040;border-radius:50%}
+.menu-card-badge{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;font-size:0.7rem;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:1px}
+.menu-card-body{padding:20px}
+.menu-card-name{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.menu-card-desc{font-size:0.85rem;color:var(--text2);line-height:1.5;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.menu-card-footer{display:flex;align-items:center;justify-content:space-between}
+.menu-card-price{font-size:1.3rem;font-weight:700;color:var(--accent)}
+.menu-card-price span{font-size:0.8rem;font-weight:400;color:var(--text2)}
+.qty-control{display:flex;align-items:center;gap:8px}
+.qty-btn{width:30px;height:30px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--text);transition:all var(--transition)}
+.qty-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.qty-num{font-weight:600;min-width:20px;text-align:center}
+.add-btn{padding:8px 20px;border-radius:50px;background:var(--accent);color:#fff;font-weight:600;font-size:0.85rem;transition:all var(--transition)}
+.add-btn:hover{background:#d4581e;transform:scale(1.05)}
+
+/* ============================================================
+   CART SIDEBAR
+============================================================ */
+#cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1100;opacity:0;pointer-events:none;transition:opacity var(--transition);backdrop-filter:blur(4px)}
+#cart-overlay.open{opacity:1;pointer-events:all}
+#cart-sidebar{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:95vw;background:var(--bg2);z-index:1101;transform:translateX(100%);transition:transform var(--transition);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,0.4)}
+#cart-sidebar.open{transform:translateX(0)}
+.cart-header{padding:24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.cart-header h3{font-family:'Playfair Display',serif;font-size:1.4rem}
+.cart-close{width:36px;height:36px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;transition:all var(--transition)}
+.cart-close:hover{background:var(--danger);color:#fff}
+.cart-items{flex:1;overflow-y:auto;padding:20px}
+.cart-empty{text-align:center;padding:60px 20px;color:var(--text2)}
+.cart-empty .empty-icon{font-size:4rem;margin-bottom:16px;opacity:0.4}
+.cart-item{display:flex;gap:12px;padding:14px;background:var(--card);border-radius:12px;margin-bottom:12px;border:1px solid var(--border);transition:all var(--transition)}
+.cart-item-img{width:64px;height:64px;border-radius:8px;overflow:hidden;flex-shrink:0}
+.cart-item-img img{width:100%;height:100%;object-fit:cover}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-name{font-weight:600;font-size:0.95rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-item-price{color:var(--accent);font-weight:700;font-size:0.9rem}
+.cart-item-controls{display:flex;align-items:center;gap:6px;margin-top:8px}
+.cart-qty-btn{width:26px;height:26px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all var(--transition)}
+.cart-qty-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.cart-qty-num{font-weight:600;font-size:0.9rem;min-width:20px;text-align:center}
+.cart-item-remove{margin-left:auto;width:26px;height:26px;border-radius:50%;background:rgba(217,64,64,0.1);border:1px solid rgba(217,64,64,0.3);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:0.9rem;transition:all var(--transition)}
+.cart-item-remove:hover{background:var(--danger);color:#fff}
+.cart-footer{padding:20px;border-top:1px solid var(--border)}
+.cart-subtotal{display:flex;justify-content:space-between;margin-bottom:8px;color:var(--text2);font-size:0.9rem}
+.cart-total{display:flex;justify-content:space-between;font-size:1.2rem;font-weight:700;margin-bottom:20px;padding-top:12px;border-top:1px solid var(--border)}
+.cart-total span:last-child{color:var(--accent)}
+
+/* ============================================================
+   AUTH MODAL
+============================================================ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity var(--transition);backdrop-filter:blur(6px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:24px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;transform:scale(0.95) translateY(20px);transition:transform var(--transition)}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-header{padding:28px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-family:'Playfair Display',serif;font-size:1.6rem}
+.modal-close{width:36px;height:36px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;transition:all var(--transition)}
+.modal-close:hover{background:var(--danger);color:#fff}
+.modal-body{padding:28px}
+.form-group{margin-bottom:20px}
+.form-label{display:block;font-size:0.85rem;font-weight:600;color:var(--text2);margin-bottom:8px;letter-spacing:0.5px;text-transform:uppercase}
+.form-input{width:100%;padding:12px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:0.95rem;transition:all var(--transition);outline:none}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,98,42,0.1)}
+.form-input::placeholder{color:var(--text2)}
+select.form-input option{background:var(--bg2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.auth-tabs{display:flex;gap:0;margin-bottom:28px;background:var(--bg3);border-radius:10px;padding:4px}
+.auth-tab{flex:1;padding:10px;border-radius:8px;font-weight:600;font-size:0.9rem;color:var(--text2);transition:all var(--transition);text-align:center}
+.auth-tab.active{background:var(--accent);color:#fff}
+.form-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text2);font-size:0.85rem}
+.form-divider::before,.form-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ============================================================
+   ORDER MODAL
+============================================================ */
+.order-summary-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.9rem}
+.order-summary-item:last-child{border-bottom:none}
+.payment-methods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.payment-method{padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all var(--transition);text-align:center}
+.payment-method:hover,.payment-method.selected{border-color:var(--accent);background:rgba(232,98,42,0.05)}
+.payment-method .pm-icon{font-size:1.8rem;margin-bottom:6px}
+.payment-method .pm-name{font-size:0.85rem;font-weight:600}
+.payment-method .pm-desc{font-size:0.75rem;color:var(--text2)}
+.upi-field{display:none;margin-top:12px}
+.upi-field.show{display:block}
+.proof-upload{border:2px dashed var(--border);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all var(--transition)}
+.proof-upload:hover{border-color:var(--accent);background:rgba(232,98,42,0.05)}
+.proof-upload input{display:none}
+.proof-preview{margin-top:10px;font-size:0.85rem;color:var(--accent)}
+
+/* ============================================================
+   ORDER STATUS
+============================================================ */
+.order-status-bar{display:flex;align-items:center;margin-bottom:20px}
+.status-step{flex:1;text-align:center;position:relative}
+.status-step::before{content:'';position:absolute;top:14px;left:50%;right:-50%;height:2px;background:var(--border);z-index:0}
+.status-step:last-child::before{display:none}
+.status-dot{width:28px;height:28px;border-radius:50%;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;position:relative;z-index:1;font-size:0.8rem;transition:all var(--transition)}
+.status-step.done .status-dot{background:var(--accent3);border-color:var(--accent3);color:#fff}
+.status-step.active .status-dot{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px rgba(232,98,42,0.2)}
+.status-step.done::before{background:var(--accent3)}
+.status-label{font-size:0.7rem;color:var(--text2);font-weight:500}
+.status-step.active .status-label{color:var(--accent);font-weight:600}
+.status-step.done .status-label{color:var(--accent3)}
+.order-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;transition:all var(--transition)}
+.order-card:hover{border-color:rgba(232,98,42,0.3);box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.order-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:gap}
+.order-number{font-weight:700;font-size:0.9rem;color:var(--accent);font-family:'DM Mono',monospace}
+.order-date{font-size:0.8rem;color:var(--text2)}
+.order-items-list{font-size:0.85rem;color:var(--text2);margin-bottom:12px}
+.order-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.order-total{font-weight:700;font-size:1.1rem;color:var(--accent)}
+.order-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ============================================================
+   ABOUT SECTION
+============================================================ */
+#about{background:var(--bg)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.about-images{position:relative;height:500px}
+.about-img-main{position:absolute;left:0;top:0;width:70%;height:80%;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.about-img-main img{width:100%;height:100%;object-fit:cover}
+.about-img-accent{position:absolute;right:0;bottom:0;width:50%;height:55%;border-radius:var(--radius);overflow:hidden;border:4px solid var(--bg);box-shadow:var(--shadow)}
+.about-img-accent img{width:100%;height:100%;object-fit:cover}
+.about-badge-float{position:absolute;top:50%;left:60%;transform:translate(-50%,-50%);background:var(--accent);color:#fff;padding:20px;border-radius:16px;text-align:center;box-shadow:0 8px 32px rgba(232,98,42,0.4);z-index:10}
+.about-badge-float strong{display:block;font-family:'Playfair Display',serif;font-size:2rem;font-weight:900}
+.about-badge-float span{font-size:0.8rem}
+.about-feature{display:flex;gap:16px;align-items:flex-start;margin-bottom:24px}
+.about-feature-icon{width:48px;height:48px;border-radius:12px;background:rgba(232,98,42,0.1);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.about-feature h4{font-weight:600;margin-bottom:4px}
+.about-feature p{font-size:0.9rem;color:var(--text2);line-height:1.5}
+
+/* ============================================================
+   REVIEWS
+============================================================ */
+#reviews{background:var(--bg2)}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.review-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:all var(--transition);position:relative}
+.review-card::before{content:'\201C';position:absolute;top:16px;right:20px;font-family:'Playfair Display',serif;font-size:5rem;line-height:1;color:var(--accent);opacity:0.15}
+.review-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:rgba(232,98,42,0.3)}
+.review-stars{display:flex;gap:4px;margin-bottom:14px}
+.review-star{font-size:1rem;color:var(--gold)}
+.review-text{font-size:0.95rem;line-height:1.7;color:var(--text2);margin-bottom:20px}
+.review-author{display:flex;align-items:center;gap:12px}
+.review-avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--accent)}
+.review-name{font-weight:600;font-size:0.95rem}
+.review-date{font-size:0.8rem;color:var(--text2)}
+
+/* ============================================================
+   CONTACT SECTION
+============================================================ */
+#contact{background:var(--bg)}
+.contact-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:60px;align-items:start}
+.contact-info-item{display:flex;gap:16px;align-items:flex-start;margin-bottom:28px}
+.contact-icon{width:48px;height:48px;border-radius:12px;background:rgba(232,98,42,0.1);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.contact-info-item h4{font-weight:600;margin-bottom:4px}
+.contact-info-item p{font-size:0.9rem;color:var(--text2);line-height:1.5}
+.contact-form{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:36px}
+.contact-form h3{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:24px}
+
+/* ============================================================
+   FAQ
+============================================================ */
+#faq{background:var(--bg2)}
+.faq-list{max-width:800px;margin:0 auto}
+.faq-item{border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;transition:all var(--transition)}
+.faq-item.open{border-color:rgba(232,98,42,0.3)}
+.faq-question{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;cursor:pointer;gap:16px;transition:background var(--transition)}
+.faq-question:hover{background:var(--bg3)}
+.faq-q-text{font-weight:600;font-size:0.95rem}
+.faq-icon{width:28px;height:28px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--transition);font-size:0.8rem}
+.faq-item.open .faq-icon{background:var(--accent);color:#fff;transform:rotate(45deg)}
+.faq-answer{padding:0 24px;max-height:0;overflow:hidden;transition:all var(--transition)}
+.faq-item.open .faq-answer{padding:0 24px 20px;max-height:300px}
+.faq-answer p{color:var(--text2);font-size:0.9rem;line-height:1.7}
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:60px 0 30px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+.footer-brand .logo{margin-bottom:16px}
+.footer-brand p{color:var(--text2);font-size:0.9rem;line-height:1.7;margin-bottom:20px}
+.social-links{display:flex;gap:10px}
+.social-link{width:38px;height:38px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all var(--transition)}
+.social-link:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
+.footer-col h4{font-weight:700;margin-bottom:16px;font-size:0.9rem;text-transform:uppercase;letter-spacing:1px;color:var(--text2)}
+.footer-col ul{list-style:none}
+.footer-col ul li{margin-bottom:10px}
+.footer-col ul li a{color:var(--text2);font-size:0.9rem;transition:color var(--transition)}
+.footer-col ul li a:hover{color:var(--accent)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.footer-bottom p{color:var(--text2);font-size:0.85rem}
+
+/* ============================================================
+   ADMIN DASHBOARD
+============================================================ */
+#admin-dashboard{position:fixed;inset:0;z-index:3000;background:var(--bg);overflow-y:auto;transform:translateX(100%);transition:transform var(--transition)}
+#admin-dashboard.open{transform:translateX(0)}
+.admin-nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.admin-nav h2{font-family:'Playfair Display',serif;font-size:1.4rem}
+.admin-content{padding:32px 24px;max-width:1200px;margin:0 auto}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px;margin-bottom:40px}
+.admin-stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center}
+.admin-stat-card .stat-num{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:var(--accent);display:block}
+.admin-stat-card .stat-label{font-size:0.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.admin-search{display:flex;gap:12px;margin-bottom:28px}
+.admin-search input{flex:1;padding:12px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);outline:none;font-size:0.95rem}
+.admin-search input:focus{border-color:var(--accent)}
+.admin-order-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;transition:all var(--transition)}
+.admin-order-card:hover{border-color:rgba(232,98,42,0.3)}
+.admin-order-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+.admin-order-meta .order-num{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700}
+.admin-order-meta .customer-name{color:var(--accent);font-size:0.9rem;font-weight:600}
+.admin-order-meta .order-date{font-size:0.8rem;color:var(--text2)}
+.admin-order-body{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:0.85rem;color:var(--text2);margin-bottom:16px}
+.admin-order-body .detail-row{margin-bottom:6px}
+.admin-order-body strong{color:var(--text);font-weight:600}
+.admin-order-items{margin-bottom:16px}
+.admin-order-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.status-select{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:0.85rem;outline:none;cursor:pointer}
+.admin-tabs{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap}
+.admin-tab{padding:8px 20px;border-radius:50px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:0.85rem;font-weight:500;transition:all var(--transition)}
+.admin-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ============================================================
+   NOTIFICATIONS
+============================================================ */
+#notification-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.notification{padding:14px 20px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);font-size:0.9rem;font-weight:500;max-width:360px;pointer-events:all;display:flex;align-items:center;gap:12px;animation:slide-in 0.4s cubic-bezier(0.4,0,0.2,1) forwards;transition:all 0.3s ease}
+.notification.hiding{animation:slide-out 0.3s ease forwards}
+@keyframes slide-in{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slide-out{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+.notification.success{border-left:4px solid var(--accent3)}
+.notification.error{border-left:4px solid var(--danger)}
+.notification.info{border-left:4px solid var(--accent)}
+.notification.warning{border-left:4px solid var(--gold)}
+.notif-icon{font-size:1.2rem}
+.notif-close{margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:0.8rem;cursor:pointer;flex-shrink:0}
+
+/* ============================================================
+   USER PROFILE SECTION
+============================================================ */
+#my-orders{background:var(--bg2)}
+.my-orders-wrapper{max-width:800px;margin:0 auto}
+
+/* ============================================================
+   DECORATIVE ELEMENTS
+============================================================ */
+.flame-divider{text-align:center;margin:24px 0;opacity:0.4;font-size:1.5rem}
+.tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tag{padding:4px 10px;border-radius:20px;background:var(--bg3);font-size:0.75rem;color:var(--text2)}
+.loading-spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:20px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media(max-width:1024px){
+  .hero-image-float{width:360px;height:360px}
+  .about-grid{grid-template-columns:1fr;gap:40px}
+  .about-images{height:380px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .contact-grid{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .nav-links{display:none}.hamburger{display:flex}
+  #mobile-menu{display:none;position:fixed;inset:0;top:68px;background:var(--bg2);z-index:999;padding:20px;flex-direction:column;gap:8px;border-top:1px solid var(--border)}
+  #mobile-menu.open{display:flex}
+  #mobile-menu a{padding:14px 20px;border-radius:10px;color:var(--text);font-weight:500;background:var(--bg3)}
+  .hero-image-float{display:none}
+  .section{padding:70px 0}
+  .form-row{grid-template-columns:1fr}
+  .payment-methods{grid-template-columns:1fr 1fr}
+  .admin-order-body{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .about-img-main{width:100%;height:260px;position:static;border-radius:var(--radius)}
+  .about-img-accent{display:none}
+  .about-badge-float{display:none}
+  .about-images{height:auto}
+  .footer-bottom{flex-direction:column;text-align:center}
+  .section-sub{margin-bottom:32px}
+}
+@media(max-width:480px){
+  .hero-actions{flex-direction:column;width:100%}
+  .hero-actions .btn{justify-content:center}
+  .hero-stats{gap:24px}
+  .cart-sidebar{width:100%}
+  .admin-stats{grid-template-columns:1fr 1fr}
+}
+/* Prevent body scroll when modals open */
+body.no-scroll{overflow:hidden}
+/* Animation classes */
+.fade-in{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <div class="logo">
+        <div class="logo-icon">🔥</div>
+        <div class="logo-text">Ember <span>&</span> Spice</div>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#" onclick="openMyOrders()">My Orders</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+        <button class="btn btn-sm btn-outline" onclick="openAuth()" id="nav-auth-btn">Sign In</button>
+        <button class="cart-btn" onclick="toggleCart()">🛒<span class="cart-count" id="cart-count">0</span></button>
+        <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div id="mobile-menu">
+  <a href="#hero" onclick="closeMobileMenu()">🏠 Home</a>
+  <a href="#menu" onclick="closeMobileMenu()">🍽️ Menu</a>
+  <a href="#about" onclick="closeMobileMenu()">📖 About</a>
+  <a href="#reviews" onclick="closeMobileMenu()">⭐ Reviews</a>
+  <a href="#contact" onclick="closeMobileMenu()">📞 Contact</a>
+  <a href="#faq" onclick="closeMobileMenu()">❓ FAQ</a>
+  <a href="#" onclick="openMyOrders();closeMobileMenu()">📦 My Orders</a>
+  <a href="#" onclick="openAdminDashboard()">🔒 Admin</a>
+</div>
+
+<!-- ========== HERO ========== -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-particles" id="hero-particles"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-line"></div>
+        <span>Award Winning Restaurant Since 2005</span>
+      </div>
+      <h1 class="hero-title">
+        Ignite Your<br>
+        <span class="line2">Senses</span>
+      </h1>
+      <p class="hero-desc">Experience the art of fine dining where bold flavors meet culinary mastery. Every dish is a journey crafted with passion, heritage, and the finest ingredients.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">🍽️ Explore Menu</button>
+        <button class="btn btn-outline" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Our Story</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>150+</strong><span>Menu Items</span></div>
+        <div class="hero-stat"><strong>4.9★</strong><span>Avg Rating</span></div>
+        <div class="hero-stat"><strong>50K+</strong><span>Happy Guests</span></div>
+        <div class="hero-stat"><strong>18 Yrs</strong><span>Of Excellence</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-image-float">
+    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80" alt="Signature Dish">
+  </div>
+</section>
+
+<!-- ========== MENU ========== -->
+<section id="menu" class="section">
+  <div class="container">
+    <div class="fade-in">
+      <div class="badge badge-accent">🍽️ Our Menu</div>
+      <h2 class="section-title" style="margin-top:12px">Culinary Masterpieces</h2>
+      <p class="section-sub">Explore our handcrafted dishes made with the finest seasonal ingredients</p>
+    </div>
+    <div class="menu-tabs fade-in" id="menu-tabs"></div>
+    <div class="menu-grid" id="menu-grid"></div>
+  </div>
+</section>
+
+<!-- ========== ABOUT ========== -->
+<section id="about" class="section">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-images fade-in">
+        <div class="about-img-main">
+          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80" alt="Restaurant Interior">
+        </div>
+        <div class="about-img-accent">
+          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&q=80" alt="Chef at Work">
+        </div>
+        <div class="about-badge-float">
+          <strong>18+</strong>
+          <span>Years of Excellence</span>
+        </div>
+      </div>
+      <div class="fade-in">
+        <div class="badge badge-gold">🌟 Our Story</div>
+        <h2 class="section-title" style="margin-top:12px">Where Passion Meets <em>Perfection</em></h2>
+        <p style="color:var(--text2);line-height:1.8;margin-bottom:32px;font-size:0.95rem">Founded in 2005, Ember & Spice began as a dream—a small kitchen with a big heart. Today, we've grown into one of the city's most celebrated dining destinations, without ever losing sight of what makes us special: soul-warming food crafted with love.</p>
+        <div class="about-feature">
+          <div class="about-feature-icon">👨‍🍳</div>
+          <div>
+            <h4>Expert Chefs</h4>
+            <p>Our culinary team brings 20+ years of combined experience from Michelin-starred restaurants worldwide.</p>
+          </div>
+        </div>
+        <div class="about-feature">
+          <div class="about-feature-icon">🌿</div>
+          <div>
+            <h4>Farm Fresh Ingredients</h4>
+            <p>We partner with local farms to source the freshest seasonal produce, guaranteeing quality in every bite.</p>
+          </div>
+        </div>
+        <div class="about-feature">
+          <div class="about-feature-icon">🚀</div>
+          <div>
+            <h4>Fast Delivery</h4>
+            <p>Hot, fresh food delivered to your door in 30–45 minutes. We never compromise on speed or quality.</p>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:8px" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">🤝 Book a Table</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== REVIEWS ========== -->
+<section id="reviews" class="section">
+  <div class="container">
+    <div class="fade-in" style="text-align:center">
+      <div class="badge badge-gold">⭐ Reviews</div>
+      <h2 class="section-title" style="margin-top:12px">What Our Guests Say</h2>
+      <p class="section-sub" style="margin:0 auto 60px">Real experiences from our beloved customers</p>
+    </div>
+    <div class="reviews-grid" id="reviews-grid"></div>
+  </div>
+</section>
+
+<!-- ========== MY ORDERS ========== -->
+<section id="my-orders" class="section" style="display:none">
+  <div class="container">
+    <div class="my-orders-wrapper">
+      <div class="badge badge-accent">📦 Order History</div>
+      <h2 class="section-title" style="margin-top:12px">Your Orders</h2>
+      <div id="my-orders-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CONTACT ========== -->
+<section id="contact" class="section">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="fade-in">
+        <div class="badge badge-accent">📞 Contact Us</div>
+        <h2 class="section-title" style="margin-top:12px">Get In Touch</h2>
+        <p style="color:var(--text2);margin-bottom:40px;line-height:1.7">We'd love to hear from you. Visit us, call us, or drop a message!</p>
+        <div class="contact-info-item">
+          <div class="contact-icon">📍</div>
+          <div><h4>Location</h4><p>42 Spice Garden Lane, Culinary District<br>New York, NY 10001</p></div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📞</div>
+          <div><h4>Phone</h4><p>+1 (555) 123-4567<br>+1 (555) 765-4321</p></div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">🕐</div>
+          <div><h4>Hours</h4><p>Mon–Fri: 11 AM – 11 PM<br>Sat–Sun: 9 AM – Midnight</p></div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">✉️</div>
+          <div><h4>Email</h4><p>hello@emberandspice.com<br>orders@emberandspice.com</p></div>
+        </div>
+      </div>
+      <div class="contact-form fade-in">
+        <h3>Send Us a Message</h3>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="cf-fname" placeholder="John"></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="cf-lname" placeholder="Doe"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="cf-email" type="email" placeholder="john@example.com"></div>
+        <div class="form-group"><label class="form-label">Subject</label><input class="form-input" id="cf-subject" placeholder="Table reservation, feedback..."></div>
+        <div class="form-group"><label class="form-label">Message</label><textarea class="form-input" id="cf-msg" rows="5" placeholder="Tell us what you'd like..."></textarea></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="submitContact()">✉️ Send Message</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section id="faq" class="section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:60px" class="fade-in">
+      <div class="badge badge-gold">❓ FAQ</div>
+      <h2 class="section-title" style="margin-top:12px">Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-list" id="faq-list"></div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <div class="logo-icon">🔥</div>
+          <div class="logo-text">Ember <span>&</span> Spice</div>
+        </div>
+        <p>Crafting memorable dining experiences since 2005. Where every meal tells a story of passion, culture, and culinary excellence.</p>
+        <div class="social-links">
+          <a class="social-link" href="#" title="Facebook">📘</a>
+          <a class="social-link" href="#" title="Instagram">📸</a>
+          <a class="social-link" href="#" title="Twitter">🐦</a>
+          <a class="social-link" href="#" title="YouTube">▶️</a>
+          <a class="social-link" href="#" title="WhatsApp">💬</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Our Menu</h4>
+        <ul>
+          <li><a href="#menu">Starters</a></li>
+          <li><a href="#menu">Main Course</a></li>
+          <li><a href="#menu">Desserts</a></li>
+          <li><a href="#menu">Beverages</a></li>
+          <li><a href="#menu">Chef's Special</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact">Help Center</a></li>
+          <li><a href="#" onclick="openMyOrders()">Track Order</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 Ember & Spice. All rights reserved. Made with ❤️ and 🔥</p>
+      <div style="display:flex;gap:16px">
+        <button class="btn btn-sm btn-outline" onclick="openAuth()">Sign In</button>
+        <button class="btn btn-sm btn-ghost" onclick="openAdminDashboard()">🔒 Admin</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ========== CART SIDEBAR ========== -->
+<div id="cart-overlay" onclick="toggleCart()"></div>
+<div id="cart-sidebar">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-footer" id="cart-footer" style="display:none">
+    <div class="cart-subtotal"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+    <div class="cart-subtotal"><span>Delivery Fee</span><span>₹40</span></div>
+    <div class="cart-subtotal"><span>Taxes (5%)</span><span id="cart-tax">₹0</span></div>
+    <div class="cart-total"><span>Total</span><span id="cart-total">₹0</span></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="proceedToCheckout()">🚀 Proceed to Checkout</button>
+    <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:8px" onclick="clearCart()">🗑️ Clear Cart</button>
+  </div>
+</div>
+
+<!-- ========== AUTH MODAL ========== -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="auth-modal-title">Welcome Back</h3>
+      <button class="modal-close" onclick="closeModal('auth-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <!-- Login -->
+      <div id="login-form">
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="login-email" type="email" placeholder="your@email.com"></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="login-pass" type="password" placeholder="••••••••"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="login()">🔑 Sign In</button>
+        <div class="form-divider">or</div>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:0.85rem" onclick="adminLogin()">🔒 Admin Login</button>
+      </div>
+      <!-- Register -->
+      <div id="register-form" class="hidden">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="reg-fname" placeholder="John"></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="reg-lname" placeholder="Doe"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="reg-email" type="email" placeholder="john@example.com"></div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" id="reg-phone" type="tel" placeholder="+1 (555) 000-0000"></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="reg-pass" type="password" placeholder="Min 6 characters"></div>
+        <div class="form-group"><label class="form-label">Confirm Password</label><input class="form-input" id="reg-cpass" type="password" placeholder="Repeat password"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="register()">🚀 Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CHECKOUT MODAL ========== -->
+<div class="modal-overlay" id="checkout-modal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h3>🧾 Checkout</h3>
+      <button class="modal-close" onclick="closeModal('checkout-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Delivery Info -->
+      <div id="checkout-step-1">
+        <h4 style="margin-bottom:16px;font-family:'Playfair Display',serif">📍 Delivery Details</h4>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="co-name" placeholder="John Doe"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="co-phone" placeholder="+1 555-0000"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Delivery Address</label><textarea class="form-input" id="co-addr" rows="3" placeholder="House/Flat No., Street, Area, City, PIN"></textarea></div>
+        <div class="form-group"><label class="form-label">Order Notes (Optional)</label><input class="form-input" id="co-notes" placeholder="Any special instructions..."></div>
+        
+        <h4 style="margin:24px 0 16px;font-family:'Playfair Display',serif">💳 Payment Method</h4>
+        <div class="payment-methods">
+          <div class="payment-method" onclick="selectPayment(this,'cod')"><div class="pm-icon">💵</div><div class="pm-name">Cash on Delivery</div><div class="pm-desc">Pay when delivered</div></div>
+          <div class="payment-method" onclick="selectPayment(this,'upi')"><div class="pm-icon">📱</div><div class="pm-name">UPI Payment</div><div class="pm-desc">GPay, PhonePe, Paytm</div></div>
+          <div class="payment-method" onclick="selectPayment(this,'card')"><div class="pm-icon">💳</div><div class="pm-name">Card Payment</div><div class="pm-desc">Credit / Debit card</div></div>
+          <div class="payment-method" onclick="selectPayment(this,'online')"><div class="pm-icon">🌐</div><div class="pm-name">Net Banking</div><div class="pm-desc">All major banks</div></div>
+        </div>
+        
+        <div class="upi-field" id="upi-id-field">
+          <div class="form-group"><label class="form-label">UPI ID</label><input class="form-input" id="co-upi" placeholder="yourname@upi"></div>
+        </div>
+        <div class="upi-field" id="card-field">
+          <div class="form-group"><label class="form-label">Card Number</label><input class="form-input" id="co-card" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Expiry</label><input class="form-input" id="co-expiry" placeholder="MM/YY" maxlength="5"></div>
+            <div class="form-group"><label class="form-label">CVV</label><input class="form-input" id="co-cvv" placeholder="•••" type="password" maxlength="3"></div>
+          </div>
+        </div>
+        <div class="upi-field" id="proof-upload-field">
+          <div class="form-group">
+            <label class="form-label">Payment Proof</label>
+            <label class="proof-upload">
+              <input type="file" id="co-proof" accept="image/*" onchange="previewProof(this)">
+              <div>📸 Click to upload payment screenshot</div>
+              <div class="proof-preview" id="proof-preview-name"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div style="background:var(--bg3);border-radius:12px;padding:16px;margin-top:20px">
+          <h4 style="margin-bottom:12px;font-size:0.95rem">📋 Order Summary</h4>
+          <div id="co-summary"></div>
+          <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;font-weight:700">
+            <span>Total</span><span style="color:var(--accent)" id="co-total"></span>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:20px" onclick="placeOrder()">✅ Place Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ORDER CONFIRM MODAL ========== -->
+<div class="modal-overlay" id="order-confirm-modal">
+  <div class="modal" style="max-width:460px;text-align:center">
+    <div class="modal-body" style="padding:40px">
+      <div style="font-size:4rem;margin-bottom:16px">🎉</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:8px">Order Placed!</h3>
+      <p style="color:var(--text2);margin-bottom:24px">Your order has been received and is being prepared!</p>
+      <div style="background:var(--bg3);border-radius:12px;padding:20px;margin-bottom:24px">
+        <div style="color:var(--text2);font-size:0.85rem;margin-bottom:4px">Order Number</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--accent)" id="confirm-order-num"></div>
+        <div style="margin-top:8px;font-size:0.85rem;color:var(--text2)">Payment ID: <span id="confirm-payment-id" style="color:var(--gold)"></span></div>
+      </div>
+      <div class="order-status-bar" id="confirm-status-bar"></div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="closeModal('order-confirm-modal');openMyOrders()">📦 Track Order</button>
+        <button class="btn btn-ghost" onclick="closeModal('order-confirm-modal')">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADMIN DASHBOARD ========== -->
+<div id="admin-dashboard">
+  <div class="admin-nav">
+    <div class="flex" style="align-items:center;gap:16px">
+      <div class="logo"><div class="logo-icon">🔥</div><div class="logo-text">Admin <span>Panel</span></div></div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <span style="font-size:0.85rem;color:var(--text2)" id="admin-logged-name"></span>
+      <button class="btn btn-sm btn-danger" onclick="closeAdminDashboard()">✕ Close</button>
+    </div>
+  </div>
+  <div class="admin-content">
+    <div class="admin-stats" id="admin-stats"></div>
+    <div class="admin-search">
+      <input type="text" placeholder="🔍 Search by customer name or order number..." id="admin-search-input" oninput="adminSearch(this.value)">
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="filterAdminOrders('all',this)">All Orders</button>
+      <button class="admin-tab" onclick="filterAdminOrders('pending',this)">Pending</button>
+      <button class="admin-tab" onclick="filterAdminOrders('confirmed',this)">Confirmed</button>
+      <button class="admin-tab" onclick="filterAdminOrders('preparing',this)">Preparing</button>
+      <button class="admin-tab" onclick="filterAdminOrders('out_for_delivery',this)">Out for Delivery</button>
+      <button class="admin-tab" onclick="filterAdminOrders('delivered',this)">Delivered</button>
+      <button class="admin-tab" onclick="filterAdminOrders('cancelled',this)">Cancelled</button>
+    </div>
+    <div id="admin-orders-list"></div>
+  </div>
+</div>
+
+<!-- ========== NOTIFICATION CONTAINER ========== -->
+<div id="notification-container"></div>
+
+<script>
+/* ============================================================
+   DATA
+============================================================ */
+const MENU_DATA = [
+  {id:1,name:"Spiced Lamb Kofta",cat:"Starters",price:320,desc:"Juicy lamb meatballs with aromatic spices, served with mint yogurt and pita bread.",img:"https://images.unsplash.com/photo-1529042410759-befb1204b468?w=400&q=80",isVeg:false,badge:"Chef's Pick",rating:4.9},
+  {id:2,name:"Paneer Tikka Royale",cat:"Starters",price:280,desc:"Marinated cottage cheese cubes grilled in a tandoor with bell peppers and onions.",img:"https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400&q=80",isVeg:true,badge:"Popular",rating:4.7},
+  {id:3,name:"Crispy Calamari",cat:"Starters",price:350,desc:"Golden-fried squid rings with lemon aioli and zesty marinara dipping sauce.",img:"https://images.unsplash.com/photo-1604909052434-43de0e7f26c0?w=400&q=80",isVeg:false,rating:4.6},
+  {id:4,name:"Ember-Roasted Dal Makhani",cat:"Main Course",price:380,desc:"Slow-cooked black lentils simmered overnight with cream, butter, and spices. A true classic.",img:"https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&q=80",isVeg:true,badge:"Best Seller",rating:4.9},
+  {id:5,name:"Butter Chicken Supreme",cat:"Main Course",price:450,desc:"Tender chicken in a rich tomato-cream sauce with aromatic spices. Our signature dish.",img:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&q=80",isVeg:false,badge:"Signature",rating:5.0},
+  {id:6,name:"Grilled Sea Bass",cat:"Main Course",price:680,desc:"Wild-caught sea bass grilled with herb butter, capers, and lemon over saffron risotto.",img:"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=400&q=80",isVeg:false,rating:4.8},
+  {id:7,name:"Mushroom Stroganoff",cat:"Main Course",price:360,desc:"Earthy wild mushrooms in a creamy dill sauce served over egg noodles.",img:"https://images.unsplash.com/photo-1574484284002-952d92456975?w=400&q=80",isVeg:true,rating:4.6},
+  {id:8,name:"Truffle Risotto",cat:"Main Course",price:590,desc:"Arborio rice with black truffle, parmesan, and wild herbs in a silky broth.",img:"https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=400&q=80",isVeg:true,badge:"Premium",rating:4.8},
+  {id:9,name:"Chocolate Lava Cake",cat:"Desserts",price:220,desc:"Warm dark chocolate cake with a molten center, served with vanilla bean ice cream.",img:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&q=80",isVeg:true,badge:"Must Try",rating:4.9},
+  {id:10,name:"Gulab Jamun Cheesecake",cat:"Desserts",price:250,desc:"A divine fusion — soft gulab jamun nestled in creamy New York-style cheesecake.",img:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&q=80",isVeg:true,rating:4.7},
+  {id:11,name:"Mango Kulfi Brûlée",cat:"Desserts",price:200,desc:"Traditional mango kulfi with a caramelised sugar crust. An Indo-French delight.",img:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=80",isVeg:true,rating:4.6},
+  {id:12,name:"Masala Chai Latte",cat:"Beverages",price:120,desc:"Spiced tea with cardamom, ginger, cinnamon and steamed milk. Our signature brew.",img:"https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=400&q=80",isVeg:true,rating:4.8},
+  {id:13,name:"Virgin Mojito",cat:"Beverages",price:160,desc:"Fresh mint, lime, sugar, and sparkling water — the perfect refresher.",img:"https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&q=80",isVeg:true,rating:4.7},
+  {id:14,name:"Mango Lassi",cat:"Beverages",price:140,desc:"Thick, creamy Alphonso mango smoothie with yogurt and a hint of cardamom.",img:"https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=400&q=80",isVeg:true,rating:4.9},
+];
+
+const REVIEWS_DATA = [
+  {name:"Priya Sharma",rating:5,text:"The Butter Chicken here is absolutely divine! The sauce is perfectly balanced — rich yet not overpowering. I've tried dozens of restaurants and this is unquestionably the best. Will be back every week!",date:"2 weeks ago",initial:"P"},
+  {name:"James Wilson",rating:5,text:"Ember & Spice has redefined fine dining for me. The Truffle Risotto was an experience I won't forget. The ambiance, the service, the flavours — everything was 10/10. Highly recommend for special occasions.",date:"1 month ago",initial:"J"},
+  {name:"Ananya Patel",rating:5,text:"Ordered the Chocolate Lava Cake for dessert and it was sinfully good! The delivery was fast and everything arrived piping hot. The packaging was also beautiful. This is now my go-to restaurant for date nights!",date:"3 weeks ago",initial:"A"},
+  {name:"Michael Chen",rating:4,text:"Great food and even better service. The Spiced Lamb Kofta was melt-in-your-mouth tender. My only wish is they had more seating. But the online ordering system is seamless and the tracking is brilliant!",date:"1 week ago",initial:"M"},
+  {name:"Fatima Al-Hassan",rating:5,text:"I hosted a birthday dinner here and it was absolutely perfect. Chef came out personally to greet us. The Gulab Jamun Cheesecake fusion dessert blew everyone's minds. Thank you for making it so special!",date:"5 days ago",initial:"F"},
+  {name:"Rahul Mehta",rating:5,text:"The Dal Makhani here is what my grandmother's would taste like if she studied at Le Cordon Bleu. That slow-cooked depth is unreal. The Mango Lassi washed it down perfectly. Flawless experience!",date:"2 months ago",initial:"R"},
+];
+
+const FAQ_DATA = [
+  {q:"How long does delivery take?",a:"Typical delivery time is 30–45 minutes depending on your location and order volume. During peak hours (7–9 PM), it may take up to 60 minutes. You can track your order status in real-time."},
+  {q:"Can I cancel my order after placing it?",a:"Yes! You can cancel your order within 10 minutes of placing it, before it's confirmed by our kitchen. Once confirmed, cancellation may not be possible. Contact us immediately if you need to cancel."},
+  {q:"What payment methods do you accept?",a:"We accept Cash on Delivery, UPI (GPay, PhonePe, Paytm), Credit/Debit Cards, and Net Banking. All online transactions are secure and encrypted."},
+  {q:"Is there a minimum order value?",a:"The minimum order value for delivery is ₹200. There is no minimum for dine-in or takeaway orders. A delivery fee of ₹40 applies to all delivery orders."},
+  {q:"Do you cater for dietary requirements?",a:"Yes! We offer a wide range of vegetarian, vegan, and gluten-free options. All dishes are clearly marked. Please inform us of any allergies when placing your order."},
+  {q:"How do I track my order?",a:"Once your order is placed, you'll receive an Order Number. You can track the status in the 'My Orders' section. Status updates include: Confirmed → Preparing → Out for Delivery → Delivered."},
+  {q:"Can I schedule an order for later?",a:"Currently, we process orders in real-time. For large group orders or special events, please call us at least 48 hours in advance so we can accommodate you properly."},
+];
+
+/* ============================================================
+   APP STATE
+============================================================ */
+let cart = JSON.parse(localStorage.getItem('es_cart') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('es_user') || 'null');
+let orders = JSON.parse(localStorage.getItem('es_orders') || '[]');
+let users = JSON.parse(localStorage.getItem('es_users') || '[]');
+let selectedPayment = '';
+let currentMenuCat = 'All';
+let adminFilterStatus = 'all';
+let adminSearchQuery = '';
+let proofFile = null;
+
+/* ============================================================
+   INIT
+============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderMenu('All');
+  renderMenuTabs();
+  renderReviews();
+  renderFAQ();
+  updateCartUI();
+  updateNavAuth();
+  initParticles();
+  initScrollEffects();
+  initNavScroll();
+});
+
+/* ============================================================
+   NAVBAR
+============================================================ */
+function initNavScroll() {
+  window.addEventListener('scroll', () => {
+    const nb = document.getElementById('navbar');
+    nb.classList.toggle('scrolled', window.scrollY > 60);
+  });
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+function closeMobileMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+}
+
+/* ============================================================
+   PARTICLES
+============================================================ */
+function initParticles() {
+  const container = document.getElementById('hero-particles');
+  for(let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'hero-particle';
+    p.style.cssText = `left:${Math.random()*100}%;width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*8}s`;
+    container.appendChild(p);
+  }
+}
+
+/* ============================================================
+   SCROLL ANIMATIONS
+============================================================ */
+function initScrollEffects() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, {threshold:0.1});
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+}
+
+/* ============================================================
+   THEME
+============================================================ */
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.querySelector('.theme-toggle').textContent = isDark ? '🌙' : '☀️';
+}
+
+/* ============================================================
+   MENU RENDERING
+============================================================ */
+function renderMenuTabs() {
+  const cats = ['All', ...new Set(MENU_DATA.map(m => m.cat))];
+  const container = document.getElementById('menu-tabs');
+  container.innerHTML = cats.map(c => `
+    <button class="menu-tab ${c==='All'?'active':''}" onclick="filterMenu('${c}',this)">${c}</button>
+  `).join('');
+}
+
+function filterMenu(cat, el) {
+  document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentMenuCat = cat;
+  renderMenu(cat);
+}
+
+function renderMenu(cat) {
+  const items = cat === 'All' ? MENU_DATA : MENU_DATA.filter(m => m.cat === cat);
+  const grid = document.getElementById('menu-grid');
+  grid.innerHTML = items.map(item => {
+    const cartItem = cart.find(c => c.id === item.id);
+    const qty = cartItem ? cartItem.qty : 0;
+    return `
+    <div class="menu-card" data-id="${item.id}">
+      <div class="menu-card-img">
+        <img src="${item.img}" alt="${item.name}" loading="lazy">
+        <div class="menu-card-veg ${item.isVeg?'veg':'non-veg'}"></div>
+        ${item.badge ? `<div class="menu-card-badge">${item.badge}</div>` : ''}
+      </div>
+      <div class="menu-card-body">
+        <div class="menu-card-name">${item.name}</div>
+        <div class="menu-card-desc">${item.desc}</div>
+        <div class="menu-card-footer">
+          <div>
+            <div class="menu-card-price">₹${item.price} <span>per serving</span></div>
+            <div style="font-size:0.8rem;color:var(--gold);margin-top:4px">★ ${item.rating}</div>
+          </div>
+          ${qty > 0 ? `
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateMenuQty(${item.id},-1)">−</button>
+            <span class="qty-num" id="qty-${item.id}">${qty}</span>
+            <button class="qty-btn" onclick="updateMenuQty(${item.id},1)">+</button>
+          </div>
+          ` : `<button class="add-btn" onclick="addToCart(${item.id})">Add +</button>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateMenuQty(id, delta) {
+  const item = MENU_DATA.find(m => m.id === id);
+  const idx = cart.findIndex(c => c.id === id);
+  if(idx > -1) {
+    cart[idx].qty += delta;
+    if(cart[idx].qty <= 0) cart.splice(idx, 1);
+  } else if(delta > 0) {
+    cart.push({...item, qty: 1});
+  }
+  saveCart();
+  updateCartUI();
+  renderMenu(currentMenuCat);
+}
+
+function addToCart(id) {
+  const item = MENU_DATA.find(m => m.id === id);
+  const idx = cart.findIndex(c => c.id === id);
+  if(idx > -1) cart[idx].qty++;
+  else cart.push({...item, qty:1});
+  saveCart();
+  updateCartUI();
+  renderMenu(currentMenuCat);
+  showNotification(`${item.name} added to cart!`, 'success');
+}
+
+function saveCart() {
+  localStorage.setItem('es_cart', JSON.stringify(cart));
+}
+
+/* ============================================================
+   CART
+============================================================ */
+function toggleCart() {
+  const overlay = document.getElementById('cart-overlay');
+  const sidebar = document.getElementById('cart-sidebar');
+  overlay.classList.toggle('open');
+  sidebar.classList.toggle('open');
+  document.body.classList.toggle('no-scroll');
+  renderCartItems();
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cart-items');
+  const footer = document.getElementById('cart-footer');
+  if(cart.length === 0) {
+    container.innerHTML = `<div class="cart-empty"><div class="empty-icon">🛒</div><p style="font-size:1.1rem;font-weight:600;margin-bottom:8px">Your cart is empty</p><p style="font-size:0.9rem">Add some delicious items!</p></div>`;
+    footer.style.display = 'none';
+    return;
+  }
+  const subtotal = cart.reduce((s,i) => s+i.price*i.qty, 0);
+  const tax = Math.round(subtotal*0.05);
+  const total = subtotal + 40 + tax;
+  container.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-img"><img src="${item.img}" alt="${item.name}"></div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₹${item.price} × ${item.qty} = ₹${item.price*item.qty}</div>
+        <div class="cart-item-controls">
+          <button class="cart-qty-btn" onclick="updateMenuQty(${item.id},-1);renderCartItems()">−</button>
+          <span class="cart-qty-num">${item.qty}</span>
+          <button class="cart-qty-btn" onclick="updateMenuQty(${item.id},1);renderCartItems()">+</button>
+          <button class="cart-item-remove" onclick="removeFromCart(${item.id})">✕</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('cart-subtotal').textContent = '₹'+subtotal;
+  document.getElementById('cart-tax').textContent = '₹'+tax;
+  document.getElementById('cart-total').textContent = '₹'+total;
+  footer.style.display = 'block';
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  saveCart();
+  updateCartUI();
+  renderCartItems();
+  renderMenu(currentMenuCat);
+}
+
+function clearCart() {
+  cart = [];
+  saveCart();
+  updateCartUI();
+  renderCartItems();
+  renderMenu(currentMenuCat);
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s,i) => s+i.qty, 0);
+  document.getElementById('cart-count').textContent = total;
+}
+
+/* ============================================================
+   CHECKOUT
+============================================================ */
+function proceedToCheckout() {
+  if(!currentUser) {
+    toggleCart();
+    setTimeout(() => openAuth(), 400);
+    showNotification('Please sign in to place an order', 'info');
+    return;
+  }
+  if(cart.length === 0) { showNotification('Your cart is empty!', 'warning'); return; }
+  
+  // Pre-fill user data
+  document.getElementById('co-name').value = currentUser.name || '';
+  document.getElementById('co-phone').value = currentUser.phone || '';
+  
+  // Render summary
+  const subtotal = cart.reduce((s,i) => s+i.price*i.qty, 0);
+  const tax = Math.round(subtotal*0.05);
+  const total = subtotal + 40 + tax;
+  document.getElementById('co-summary').innerHTML = cart.map(i => `
+    <div class="order-summary-item"><span>${i.name} × ${i.qty}</span><span>₹${i.price*i.qty}</span></div>
+  `).join('') + `<div class="order-summary-item"><span>Delivery</span><span>₹40</span></div><div class="order-summary-item"><span>Tax (5%)</span><span>₹${tax}</span></div>`;
+  document.getElementById('co-total').textContent = '₹'+total;
+  
+  openModal('checkout-modal');
+  toggleCart();
+}
+
+function selectPayment(el, type) {
+  document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPayment = type;
+  document.getElementById('upi-id-field').classList.remove('show');
+  document.getElementById('card-field').classList.remove('show');
+  document.getElementById('proof-upload-field').classList.remove('show');
+  if(type === 'upi') {
+    document.getElementById('upi-id-field').classList.add('show');
+    document.getElementById('proof-upload-field').classList.add('show');
+  }
+  if(type === 'card') document.getElementById('card-field').classList.add('show');
+  if(type === 'online') document.getElementById('proof-upload-field').classList.add('show');
+}
+
+function previewProof(input) {
+  const name = input.files[0]?.name || '';
+  document.getElementById('proof-preview-name').textContent = name ? '✅ ' + name : '';
+  proofFile = name;
+}
+
+function generateOrderNum() {
+  return 'ES' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substr(2,4).toUpperCase();
+}
+
+function generatePaymentId() {
+  return 'PAY' + Math.random().toString(36).substr(2,10).toUpperCase();
+}
+
+function placeOrder() {
+  const name = document.getElementById('co-name').value.trim();
+  const phone = document.getElementById('co-phone').value.trim();
+  const addr = document.getElementById('co-addr').value.trim();
+  if(!name || !phone || !addr) { showNotification('Please fill all delivery details', 'error'); return; }
+  if(!selectedPayment) { showNotification('Please select a payment method', 'error'); return; }
+  
+  const subtotal = cart.reduce((s,i) => s+i.price*i.qty, 0);
+  const tax = Math.round(subtotal*0.05);
+  const total = subtotal + 40 + tax;
+  const orderNum = generateOrderNum();
+  const paymentId = generatePaymentId();
+  
+  const order = {
+    id: orderNum,
+    paymentId,
+    customerName: name,
+    phone,
+    address: addr,
+    notes: document.getElementById('co-notes').value,
+    paymentMethod: selectedPayment,
+    proofFile: proofFile,
+    items: cart.map(i => ({id:i.id,name:i.name,price:i.price,qty:i.qty})),
+    subtotal, tax, total,
+    status: 'pending',
+    date: new Date().toISOString(),
+    userId: currentUser?.email
+  };
+  
+  orders.unshift(order);
+  localStorage.setItem('es_orders', JSON.stringify(orders));
+  
+  // Show confirmation
+  document.getElementById('confirm-order-num').textContent = orderNum;
+  document.getElementById('confirm-payment-id').textContent = paymentId;
+  renderStatusBar('confirm-status-bar', 'pending');
+  
+  clearCart();
+  closeModal('checkout-modal');
+  openModal('order-confirm-modal');
+  showNotification('🎉 Order placed successfully!', 'success');
+  
+  // Reset
+  selectedPayment = '';
+  proofFile = null;
+}
+
+function renderStatusBar(containerId, status) {
+  const steps = [
+    {key:'pending', label:'Received', icon:'📋'},
+    {key:'confirmed', label:'Confirmed', icon:'✅'},
+    {key:'preparing', label:'Preparing', icon:'👨‍🍳'},
+    {key:'out_for_delivery', label:'On Way', icon:'🛵'},
+    {key:'delivered', label:'Delivered', icon:'🏠'},
+  ];
+  const statusOrder = ['pending','confirmed','preparing','out_for_delivery','delivered'];
+  const currentIdx = statusOrder.indexOf(status);
+  document.getElementById(containerId).innerHTML = steps.map((s,i) => {
+    const done = i < currentIdx;
+    const active = i === currentIdx;
+    return `<div class="status-step ${done?'done':''} ${active?'active':''}">
+      <div class="status-dot">${s.icon}</div>
+      <div class="status-label">${s.label}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   MY ORDERS
+============================================================ */
+function openMyOrders() {
+  const section = document.getElementById('my-orders');
+  section.style.display = 'block';
+  renderMyOrders();
+  section.scrollIntoView({behavior:'smooth'});
+}
+
+function renderMyOrders() {
+  const list = document.getElementById('my-orders-list');
+  const myOrders = currentUser ? orders.filter(o => o.userId === currentUser.email) : orders;
+  if(myOrders.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--text2)">
+      <div style="font-size:4rem;margin-bottom:16px">📦</div>
+      <p style="font-size:1.1rem;font-weight:600">No orders yet</p>
+      <p style="margin-top:8px">Browse our menu and place your first order!</p>
+      <button class="btn btn-primary" style="margin-top:20px" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">🍽️ View Menu</button>
+    </div>`;
+    return;
+  }
+  list.innerHTML = myOrders.map(order => {
+    const statusColors = {pending:'warning',confirmed:'info',preparing:'info',out_for_delivery:'accent',delivered:'green',cancelled:'red'};
+    const statusLabels = {pending:'⏳ Pending',confirmed:'✅ Confirmed',preparing:'👨‍🍳 Preparing',out_for_delivery:'🛵 Out for Delivery',delivered:'🏠 Delivered',cancelled:'❌ Cancelled'};
+    const canCancel = order.status === 'pending';
+    return `<div class="order-card">
+      <div class="order-card-header">
+        <div>
+          <div class="order-number">#${order.id}</div>
+          <div class="order-date">${new Date(order.date).toLocaleString()}</div>
+        </div>
+        <span class="badge badge-${statusColors[order.status]||'accent'}">${statusLabels[order.status]||order.status}</span>
+      </div>
+      <div style="margin:12px 0">
+        <div style="margin:8px 0 4px">
+          <div style="height:4px;background:var(--bg3);border-radius:2px;overflow:hidden">
+            <div style="height:100%;background:var(--accent);width:${getStatusProgress(order.status)}%;transition:width 1s ease;border-radius:2px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="order-items-list">${order.items.map(i => `${i.name} × ${i.qty}`).join(' • ')}</div>
+      <div style="font-size:0.8rem;color:var(--text2);margin-bottom:12px">
+        📍 ${order.address} &nbsp;|&nbsp; 💳 ${order.paymentId}
+      </div>
+      <div class="order-footer">
+        <div class="order-total">₹${order.total}</div>
+        <div class="order-actions">
+          ${canCancel ? `<button class="btn btn-sm btn-danger" onclick="cancelOrder('${order.id}')">Cancel Order</button>` : ''}
+          <button class="btn btn-sm btn-ghost" onclick="viewOrderDetail('${order.id}')">View Details</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getStatusProgress(status) {
+  const map = {pending:10, confirmed:30, preparing:55, out_for_delivery:80, delivered:100, cancelled:100};
+  return map[status] || 10;
+}
+
+function cancelOrder(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if(!order) return;
+  if(order.status !== 'pending') { showNotification('Order cannot be cancelled at this stage', 'error'); return; }
+  order.status = 'cancelled';
+  localStorage.setItem('es_orders', JSON.stringify(orders));
+  renderMyOrders();
+  showNotification('Order cancelled successfully', 'info');
+}
+
+function viewOrderDetail(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if(!order) return;
+  const statusLabels = {pending:'⏳ Pending',confirmed:'✅ Confirmed',preparing:'👨‍🍳 Preparing',out_for_delivery:'🛵 Out for Delivery',delivered:'🏠 Delivered',cancelled:'❌ Cancelled'};
+  const detail = `Order: #${order.id}\nPayment ID: ${order.paymentId}\nCustomer: ${order.customerName}\nPhone: ${order.phone}\nAddress: ${order.address}\nItems: ${order.items.map(i=>i.name+' x'+i.qty).join(', ')}\nTotal: ₹${order.total}\nStatus: ${statusLabels[order.status]}\nDate: ${new Date(order.date).toLocaleString()}`;
+  alert(detail);
+}
+
+/* ============================================================
+   AUTH
+============================================================ */
+function openAuth() { openModal('auth-modal'); }
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('auth-modal-title').textContent = tab === 'login' ? 'Welcome Back' : 'Create Account';
+}
+
+function login() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if(!email || !pass) { showNotification('Please enter your credentials', 'error'); return; }
+  
+  const user = users.find(u => u.email === email && u.password === pass);
+  if(!user) { showNotification('Invalid email or password', 'error'); return; }
+  
+  currentUser = user;
+  localStorage.setItem('es_user', JSON.stringify(user));
+  updateNavAuth();
+  closeModal('auth-modal');
+  showNotification(`Welcome back, ${user.name.split(' ')[0]}! 🎉`, 'success');
+}
+
+function adminLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if(email === 'admin@emberandspice.com' && pass === 'admin123') {
+    currentUser = {name:'Admin', email:'admin@emberandspice.com', isAdmin:true};
+    localStorage.setItem('es_user', JSON.stringify(currentUser));
+    updateNavAuth();
+    closeModal('auth-modal');
+    showNotification('Welcome, Admin! 🔥', 'success');
+    setTimeout(() => openAdminDashboard(), 500);
+  } else {
+    showNotification('Use admin@emberandspice.com / admin123', 'error');
+  }
+}
+
+function register() {
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const cpass = document.getElementById('reg-cpass').value;
+  
+  if(!fname||!lname||!email||!phone||!pass) { showNotification('Please fill all fields', 'error'); return; }
+  if(pass !== cpass) { showNotification('Passwords do not match', 'error'); return; }
+  if(pass.length < 6) { showNotification('Password must be at least 6 characters', 'error'); return; }
+  if(users.find(u => u.email === email)) { showNotification('Email already registered', 'error'); return; }
+  
+  const user = {name:`${fname} ${lname}`, email, phone, password: pass, isAdmin:false};
+  users.push(user);
+  localStorage.setItem('es_users', JSON.stringify(users));
+  
+  currentUser = user;
+  localStorage.setItem('es_user', JSON.stringify(user));
+  updateNavAuth();
+  closeModal('auth-modal');
+  showNotification(`Welcome to Ember & Spice, ${fname}! 🎉`, 'success');
+}
+
+function logout() {
+  currentUser = null;
+  localStorage.removeItem('es_user');
+  updateNavAuth();
+  showNotification('Logged out successfully', 'info');
+}
+
+function updateNavAuth() {
+  const btn = document.getElementById('nav-auth-btn');
+  if(currentUser) {
+    btn.textContent = currentUser.name.split(' ')[0];
+    btn.onclick = () => {
+      const actions = currentUser.isAdmin ? 
+        `<div style="text-align:center;padding:20px">
+          <p style="font-weight:600;margin-bottom:16px">👋 ${currentUser.name}</p>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:8px" onclick="closeModal('auth-modal');openAdminDashboard()">🔒 Admin Dashboard</button>
+          <button class="btn btn-danger" style="width:100%;justify-content:center" onclick="logout();closeModal('auth-modal')">🚪 Logout</button>
+        </div>` :
+        `<div style="text-align:center;padding:20px">
+          <p style="font-weight:600;margin-bottom:16px">👋 Hi, ${currentUser.name.split(' ')[0]}!</p>
+          <p style="color:var(--text2);font-size:0.9rem;margin-bottom:16px">${currentUser.email}</p>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:8px" onclick="closeModal('auth-modal');openMyOrders()">📦 My Orders</button>
+          <button class="btn btn-danger" style="width:100%;justify-content:center" onclick="logout();closeModal('auth-modal')">🚪 Logout</button>
+        </div>`;
+      document.getElementById('auth-modal-title').textContent = 'My Account';
+      document.querySelector('#auth-modal .modal-body').innerHTML = `<div class="auth-tabs" style="display:none"></div>${actions}`;
+      openModal('auth-modal');
+    };
+  } else {
+    btn.textContent = 'Sign In';
+    btn.onclick = openAuth;
+  }
+}
+
+/* ============================================================
+   ADMIN DASHBOARD
+============================================================ */
+function openAdminDashboard() {
+  if(!currentUser?.isAdmin) {
+    openAuth();
+    showNotification('Please login as admin first', 'info');
+    return;
+  }
+  document.getElementById('admin-logged-name').textContent = currentUser.name;
+  document.getElementById('admin-dashboard').classList.add('open');
+  document.body.classList.add('no-scroll');
+  renderAdminStats();
+  renderAdminOrders();
+}
+
+function closeAdminDashboard() {
+  document.getElementById('admin-dashboard').classList.remove('open');
+  document.body.classList.remove('no-scroll');
+}
+
+function renderAdminStats() {
+  const total = orders.length;
+  const pending = orders.filter(o => o.status === 'pending').length;
+  const delivered = orders.filter(o => o.status === 'delivered').length;
+  const revenue = orders.filter(o => o.status !== 'cancelled').reduce((s,o) => s+o.total, 0);
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="admin-stat-card"><span class="stat-num">${total}</span><span class="stat-label">Total Orders</span></div>
+    <div class="admin-stat-card"><span class="stat-num" style="color:var(--gold)">${pending}</span><span class="stat-label">Pending</span></div>
+    <div class="admin-stat-card"><span class="stat-num" style="color:var(--accent3)">${delivered}</span><span class="stat-label">Delivered</span></div>
+    <div class="admin-stat-card"><span class="stat-num">₹${revenue}</span><span class="stat-label">Revenue</span></div>
+    <div class="admin-stat-card"><span class="stat-num" style="color:var(--accent2)">${users.length}</span><span class="stat-label">Customers</span></div>
+  `;
+}
+
+function filterAdminOrders(status, el) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  adminFilterStatus = status;
+  renderAdminOrders();
+}
+
+function adminSearch(query) {
+  adminSearchQuery = query.toLowerCase();
+  renderAdminOrders();
+}
+
+function renderAdminOrders() {
+  let filtered = [...orders];
+  if(adminFilterStatus !== 'all') filtered = filtered.filter(o => o.status === adminFilterStatus);
+  if(adminSearchQuery) filtered = filtered.filter(o =>
+    o.customerName.toLowerCase().includes(adminSearchQuery) || o.id.toLowerCase().includes(adminSearchQuery)
+  );
+  
+  const statusColors = {pending:'gold',confirmed:'accent',preparing:'accent2',out_for_delivery:'accent',delivered:'green',cancelled:'red'};
+  const pmLabels = {cod:'💵 Cash on Delivery',upi:'📱 UPI',card:'💳 Card',online:'🌐 Net Banking'};
+  
+  document.getElementById('admin-orders-list').innerHTML = filtered.length === 0 ?
+    `<div style="text-align:center;padding:60px;color:var(--text2)"><div style="font-size:3rem;margin-bottom:12px">📋</div><p>No orders found</p></div>` :
+    filtered.map(order => `
+    <div class="admin-order-card">
+      <div class="admin-order-header">
+        <div class="admin-order-meta">
+          <div class="order-num">#${order.id}</div>
+          <div class="customer-name">👤 ${order.customerName}</div>
+          <div class="order-date">📅 ${new Date(order.date).toLocaleString()}</div>
+        </div>
+        <span class="badge badge-${statusColors[order.status]||'accent'}">${order.status.replace(/_/g,' ').toUpperCase()}</span>
+      </div>
+      <div class="admin-order-body">
+        <div>
+          <div class="detail-row">📞 <strong>${order.phone}</strong></div>
+          <div class="detail-row">📍 <strong>${order.address}</strong></div>
+          <div class="detail-row">💳 <strong>${pmLabels[order.paymentMethod]||order.paymentMethod}</strong></div>
+          <div class="detail-row">🔑 <strong>${order.paymentId}</strong></div>
+          ${order.proofFile ? `<div class="detail-row">📸 <strong>Proof: ${order.proofFile}</strong></div>` : ''}
+        </div>
+        <div>
+          <div class="detail-row">🛒 <strong>${order.items.length} item(s)</strong></div>
+          ${order.items.map(i => `<div class="detail-row" style="margin-left:12px">${i.name} × ${i.qty} — ₹${i.price*i.qty}</div>`).join('')}
+          ${order.notes ? `<div class="detail-row">📝 <strong>${order.notes}</strong></div>` : ''}
+        </div>
+      </div>
+      <div class="admin-order-footer">
+        <div style="font-size:1.2rem;font-weight:700;color:var(--accent)">Total: ₹${order.total}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          ${order.status === 'pending' ? `
+            <button class="btn btn-sm btn-primary" onclick="updateOrderStatus('${order.id}','confirmed')">✅ Accept</button>
+            <button class="btn btn-sm btn-danger" onclick="updateOrderStatus('${order.id}','cancelled')">❌ Reject</button>
+          ` : ''}
+          <select class="status-select" onchange="updateOrderStatus('${order.id}',this.value)">
+            <option value="">Update Status</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="preparing">Preparing</option>
+            <option value="out_for_delivery">Out for Delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateOrderStatus(orderId, status) {
+  if(!status) return;
+  const order = orders.find(o => o.id === orderId);
+  if(!order) return;
+  order.status = status;
+  localStorage.setItem('es_orders', JSON.stringify(orders));
+  renderAdminStats();
+  renderAdminOrders();
+  showNotification(`Order #${orderId} → ${status.replace(/_/g,' ')}`, 'success');
+}
+
+/* ============================================================
+   REVIEWS
+============================================================ */
+function renderReviews() {
+  document.getElementById('reviews-grid').innerHTML = REVIEWS_DATA.map(r => `
+    <div class="review-card fade-in">
+      <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+      <p class="review-text">${r.text}</p>
+      <div class="review-author">
+        <div class="review-avatar">${r.initial}</div>
+        <div><div class="review-name">${r.name}</div><div class="review-date">${r.date}</div></div>
+      </div>
+    </div>
+  `).join('');
+  // Re-observe newly added fade-ins
+  setTimeout(() => {
+    const observer = new IntersectionObserver(entries => entries.forEach(e => {if(e.isIntersecting)e.target.classList.add('visible');}), {threshold:0.1});
+    document.querySelectorAll('.fade-in:not(.visible)').forEach(el => observer.observe(el));
+  }, 100);
+}
+
+/* ============================================================
+   FAQ
+============================================================ */
+function renderFAQ() {
+  document.getElementById('faq-list').innerHTML = FAQ_DATA.map((f,i) => `
+    <div class="faq-item" id="faq-${i}">
+      <div class="faq-question" onclick="toggleFAQ(${i})">
+        <span class="faq-q-text">${f.q}</span>
+        <span class="faq-icon">+</span>
+      </div>
+      <div class="faq-answer"><p>${f.a}</p></div>
+    </div>
+  `).join('');
+}
+
+function toggleFAQ(i) {
+  const item = document.getElementById('faq-'+i);
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+  if(!isOpen) item.classList.add('open');
+}
+
+/* ============================================================
+   CONTACT
+============================================================ */
+function submitContact() {
+  const fields = ['cf-fname','cf-lname','cf-email','cf-subject','cf-msg'];
+  const vals = fields.map(f => document.getElementById(f).value.trim());
+  if(vals.some(v => !v)) { showNotification('Please fill all fields', 'error'); return; }
+  fields.forEach(f => document.getElementById(f).value = '');
+  showNotification('Message sent! We\'ll get back to you soon. 📧', 'success');
+}
+
+/* ============================================================
+   MODALS
+============================================================ */
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.classList.add('no-scroll');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.classList.remove('no-scroll');
+}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if(e.target === this) closeModal(this.id);
+  });
+});
+
+/* ============================================================
+   NOTIFICATIONS
+============================================================ */
+function showNotification(msg, type='info') {
+  const icons = {success:'✅', error:'❌', info:'ℹ️', warning:'⚠️'};
+  const container = document.getElementById('notification-container');
+  const notif = document.createElement('div');
+  notif.className = `notification ${type}`;
+  notif.innerHTML = `<span class="notif-icon">${icons[type]}</span><span>${msg}</span><span class="notif-close" onclick="dismissNotif(this.parentElement)">✕</span>`;
+  container.appendChild(notif);
+  setTimeout(() => dismissNotif(notif), 4000);
+}
+
+function dismissNotif(el) {
+  el.classList.add('hiding');
+  setTimeout(() => el.remove(), 300);
+}
+
+/* ============================================================
+   CARD INPUT FORMATTING
+============================================================ */
+document.addEventListener('input', function(e) {
+  if(e.target.id === 'co-card') {
+    e.target.value = e.target.value.replace(/\D/g,'').replace(/(\d{4})/g,'$1 ').trim().slice(0,19);
+  }
+  if(e.target.id === 'co-expiry') {
+    e.target.value = e.target.value.replace(/\D/g,'').replace(/(\d{2})(\d)/,'$1/$2').slice(0,5);
+  }
+});
+</script>
+</body>
+</html>
